@@ -16,13 +16,13 @@ uv run python src/fetch_air4thai.py
 uv run python src/load_duckdb.py --sample   # ครั้งแรก: โหลดไฟล์ตัวอย่างของรายวิชาใน data/sample/ ด้วย
 uv run python src/load_duckdb.py            # หลังดึงข้อมูลทุกครั้ง: โหลด data/raw/ เพิ่ม (รันซ้ำได้ ไม่เกิดแถวซ้ำ)
 ```
-สร้าง `data/pm25.duckdb` มีตาราง `stations` และ `measurements` (primary key `(station_id, ts)`) ตรวจข้อมูลและ SQL อยู่ใน `notebooks/04_sql.ipynb`
+สร้าง `data/pm25.duckdb` มีตาราง `stations`, `measurements` (ค่ารายชั่วโมง primary key `(station_id, ts)`), `aqi_latest` (ค่าล่าสุดที่ดึงเอง เป็นค่าเฉลี่ยเคลื่อนที่ 24 ชม. พร้อม `fetched_at`) และ view `daily_pm25` (ค่ารายวันตามเวลาไทย `n_hours` = จำนวนชั่วโมงที่มีค่า) ตรวจข้อมูลและ SQL อยู่ใน `notebooks/04_sql.ipynb` และ `notebooks/05_wrangling.ipynb`
 
 ## การแบ่งภาค (`src/province_region.csv`)
 - **ระบบที่ใช้:** 6 ภาคตามราชบัณฑิตยสถาน ได้แก่ `เหนือ` `ตะวันออกเฉียงเหนือ` `กลาง` `ตะวันออก` `ตะวันตก` `ใต้` (ใช้ระบบเดียวทั้งโครงการ และตรงกับคอลัมน์ `region` ใน `stations_sample.csv` ของรายวิชา)
 - ครบ 77 จังหวัด สะกดตามคอลัมน์ `province` ใน `stations_sample.csv` (เช่น `กรุงเทพฯ`)
-- เพิ่มชื่อที่สะกดต่างกันซึ่งพบจริงใน `areaTH` ของ Air4Thai อีก 8 แถว เช่น `จ.ชุมพร` `กาฬสินธ์ุ` `ประจวบคิรีขันธ์` เพื่อให้ JOIN ตรงตัวอักษร
-- สถานีเครือข่าย กทม. (`stationType = 'BKK'`) ไม่มีจุลภาคใน `areaTH` จึงแยกชื่อจังหวัดไม่ได้ `load_duckdb.py` กำหนด `province = 'กรุงเทพฯ'` ให้สถานีกลุ่มนี้
+- CSV มีเฉพาะชื่อจังหวัดที่สะกดถูก ชื่อที่สะกดต่างกันซึ่งพบจริงใน `areaTH` ของ Air4Thai (เช่น `จ.ชุมพร` `กาฬสินธ์ุ` `ประจวบคิรีขันธ์` `กรุงเทพมหานคร`) แก้ใน `to_province()` / `PROVINCE_ALIASES` ของ `src/load_duckdb.py` (สัปดาห์ที่ 5) ไม่เพิ่มคำสะกดผิดลง CSV
+- สถานีเครือข่าย กทม. (`stationType = 'BKK'`) ไม่มีจุลภาคใน `areaTH` จึงแยกชื่อจังหวัดไม่ได้ `to_province()` กำหนด `province = 'กรุงเทพฯ'` ให้สถานีกลุ่มนี้
 
 ## แหล่งข้อมูล
 - **แหล่งที่มา:** Air4Thai กรมควบคุมมลพิษ (http://air4thai.pcd.go.th) endpoint `services/getNewAQI_JSON.php` ให้ค่าตรวจวัดล่าสุดของทุกสถานี
